@@ -6,11 +6,11 @@ import {
   TouchableOpacity,
   Image,
   Alert,
-  SafeAreaView,
   Dimensions,
   Platform,
   ScrollView
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { CameraView, CameraType, FlashMode, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
@@ -150,93 +150,100 @@ export default function App() {
 
   if (!cameraPermission.granted || !mediaPermission.granted) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.permissionContainer}>
-          <Text style={styles.permissionText}>
-            We need your permission to use the camera and access media library
-          </Text>
-          <TouchableOpacity
-            style={styles.permissionButton}
-            onPress={() => {
-              requestCameraPermission();
-              requestMediaPermission();
-            }}
-          >
-            <Text style={styles.permissionButtonText}>Grant Permissions</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.permissionContainer}>
+            <Text style={styles.permissionText}>
+              We need your permission to use the camera and access media library
+            </Text>
+            <TouchableOpacity
+              style={styles.permissionButton}
+              onPress={() => {
+                requestCameraPermission();
+                requestMediaPermission();
+              }}
+            >
+              <Text style={styles.permissionButtonText}>Grant Permissions</Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
 
   // Render preview screen
   if (capturedMedia) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.previewContainer}>
-          <Image
-            source={{ uri: capturedMedia }}
-            style={styles.previewImage}
-            resizeMode="contain"
-          />
-          <View style={styles.previewControls}>
-            <TouchableOpacity
-              style={styles.previewButton}
-              onPress={() => setCapturedMedia(null)}
-            >
-              <Text style={styles.previewButtonText}>Take Another</Text>
-            </TouchableOpacity>
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.previewContainer}>
+            <Image
+              source={{ uri: capturedMedia }}
+              style={styles.previewImage}
+              resizeMode="contain"
+            />
+            <View style={styles.previewControls}>
+              <TouchableOpacity
+                style={styles.previewButton}
+                onPress={() => setCapturedMedia(null)}
+              >
+                <Text style={styles.previewButtonText}>Take Another</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-        <StatusBar style="light" />
-      </SafeAreaView>
+          <StatusBar style="light" />
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
 
   // Render gallery view
   if (showGallery) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.galleryContainer}>
-          <View style={styles.galleryHeader}>
-            <Text style={styles.galleryTitle}>Recent Media</Text>
-            <TouchableOpacity onPress={() => setShowGallery(false)}>
-              <Text style={styles.closeButton}>Close</Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView contentContainerStyle={styles.galleryGrid}>
-            {recentMedia.map((item, index) => (
-              <TouchableOpacity
-                key={item.id || index}
-                onPress={() => {
-                  setCapturedMedia(item.uri);
-                  setShowGallery(false);
-                }}
-              >
-                <Image
-                  source={{ uri: item.uri }}
-                  style={styles.galleryImage}
-                />
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.galleryContainer}>
+            <View style={styles.galleryHeader}>
+              <Text style={styles.galleryTitle}>Recent Media</Text>
+              <TouchableOpacity onPress={() => setShowGallery(false)}>
+                <Text style={styles.closeButton}>Close</Text>
               </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-        <StatusBar style="light" />
-      </SafeAreaView>
+            </View>
+            <ScrollView contentContainerStyle={styles.galleryGrid}>
+              {recentMedia.map((item, index) => (
+                <TouchableOpacity
+                  key={item.id || index}
+                  onPress={() => {
+                    setCapturedMedia(item.uri);
+                    setShowGallery(false);
+                  }}
+                >
+                  <Image
+                    source={{ uri: item.uri }}
+                    style={styles.galleryImage}
+                  />
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+          <StatusBar style="light" />
+        </SafeAreaView>
+      </SafeAreaProvider>
     );
   }
 
   // Render camera screen
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.cameraContainer}>
-        <CameraView
-          ref={cameraRef}
-          style={styles.camera}
-          facing={facing}
-          flash={flash}
-          mode={mediaType === 'photo' ? 'picture' : 'video'}
-        >
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.cameraContainer}>
+          <CameraView
+            ref={cameraRef}
+            style={styles.camera}
+            facing={facing}
+            flash={flash}
+            mode={mediaType === 'photo' ? 'picture' : 'video'}
+          />
           <View style={styles.cameraOverlay}>
             {/* Top controls */}
             <View style={styles.topControls}>
@@ -310,10 +317,10 @@ export default function App() {
               </View>
             )}
           </View>
-        </CameraView>
-      </View>
-      <StatusBar style="light" />
-    </SafeAreaView>
+        </View>
+        <StatusBar style="light" />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -329,7 +336,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cameraOverlay: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'transparent',
     justifyContent: 'space-between',
   },
